@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 $user_id = get_current_user_id();
 
 
-$unsubscribed_ids = get_option( 'unsubscribed_mail_ids', [] );
+$unsubscribed_ids = loopis_get_setting( 'unsubscribed_mail_ids', [] );
 if ( ! is_array( $unsubscribed_ids ) ) {
     $unsubscribed_ids = [];
 }
