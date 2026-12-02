@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * Fetcher clicks regret on booked post
  */
 function action_regret(int $post_id) {
-	
+	loopis_get_mail();
 	// Set variables
 	$fetcher = get_post_meta($post_id, 'fetcher', true);
 	$fetcher_name = get_userdata($fetcher)->display_name; 

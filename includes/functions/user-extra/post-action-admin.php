@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 /** ADMIN: RAFFLED */
 // Admin clicks "Skicka besked" on post
 function admin_action_notif_manual($post_id) {
-
+	loopis_get_mail();
 	// Get users
 	$winner_id = get_post_meta($post_id, 'fetcher', true);
 	$winner_name = get_user_by('ID', $winner_id)->display_name;

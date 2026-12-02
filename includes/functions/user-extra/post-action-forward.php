@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * Fetcher clicks forward on fetched post
  */
 function action_forward(int $post_id) {
-	
+	loopis_get_mail();
 	// Retrieve the current post data
 	$current_post = get_post($post_id);
 	$author =  get_current_user_id();

@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 * User clicks button when item is delivered to locker
 */	
 function action_locker(int $post_id) {
-	
+	loopis_get_mail();
 	// Get user variables
 	$fetcher = get_post_meta($post_id, 'fetcher', true);
 	$location = get_post_meta($post_id, 'location', true);
