@@ -17,13 +17,10 @@ if (!defined('ABSPATH')) {
 function loopis_update_setting($key, $value){
     global $wpdb;
     $table = $wpdb->prefix . 'loopis_settings';
-
     if ($key === '') {
         return false;
     }
-    
     $value = maybe_serialize($value);
-
     $exists = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE setting_key = %s", $key));
     if ($exists > 0) {
         $result = $wpdb->update(
@@ -40,7 +37,10 @@ function loopis_update_setting($key, $value){
             )
         );
     }
-
+    if (is_wp_error($result)){
+        error_log($result->get_error_message());
+        return null;
+    }
     return $result !== false;
 }
 

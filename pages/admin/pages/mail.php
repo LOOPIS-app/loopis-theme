@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 $admin_url = home_url('/admin/');
 require_once LOOPIS_THEME_DIR . '/includes/functions/admin-extra/update-setting.php';
 
+$location = get_blog_details()->blogname ?? 'Sverige';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mail-test'])) {
     if (
         !current_user_can('manage_options') ||
@@ -51,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mail-save'])) {
     ) {
         wp_die('You are not allowed to save this email.');
     }
-
+    
     $message = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
     $subject = sanitize_text_field(wp_unslash($_POST['subject'] ?? ''));
 
@@ -77,7 +78,6 @@ $query = new WP_User_Query([
 ]);
 
 $user_count = $query->get_total();
-
 $message = $_POST['message'] ?? loopis_get_setting('mail_tips_message');
 $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
 ?>
@@ -112,18 +112,18 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
         <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
     </div>
-
     <section class="preview" id="preview" aria-labelledby="preview-heading" hidden>
         <h2 id="preview-heading">Mejl Förhandsvisning</h2>
         <p><strong>Till:</strong> <span id="preview-recipients"></span></p>
         <p><strong>Subjekt:</strong> <span id="preview-subject"></span></p>
         <hr>
         <div style="max-width: 500px; margin: 0 auto; padding: 5px; text-align: center; font-size: 16px;">
-        <div style="margin: 10px;"><img src="https://loopis.app/wp-content/themes/loopis-theme/assets/img/LOOPIS_mail_header.png" alt="LOOPIS logotyp" width="240" /></div>
+        <div style="margin: 10px;">
+        <img src="https://loopis.app/wp-content/themes/loopis-theme/assets/img/LOOPIS_mail_header.png" alt="LOOPIS logotyp" width="240" />
+        <p>📍<?php echo $location; ?></p></div>
         <div id="preview-message" style="white-space: pre-wrap;"></div>
         </div>
         <div style="max-width: 240px; margin: 0px auto; padding: 0px;"></div>
-        <div style="margin: 0 0 20px 0; padding: 0px; background: #f5f5f5; max-width: 240px; margin-left: auto; margin-right: auto;">
         <?php
         $taxonomy = 'admin-tag';
         $term = get_term_by('slug', 'mail_tips', $taxonomy);
@@ -153,12 +153,13 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
                 $cat = array_values(get_the_category($post->ID));
                 $cat_name = esc_html(!empty($cat) ? $cat[0]->name : '');
 
-                echo '<div style="height: 240px; width: 240px;">'.$thumbnail.'</div>
+                echo '<div style="margin: 0 0 20px 0; padding: 0px; background: #f5f5f5; max-width: 240px; margin-left: auto; margin-right: auto;">
+                <div style="height: 240px; width: 240px;">'.$thumbnail.'</div>
                 <div style="padding: 7px;">
                 <p style="margin: 0 0 5px 0; font-size: 24px; color: #1e73be;">'.$name.'</p>
                 <p style="margin: 0px; font-size: 15px; color: #999999;">'.$cat_name.'</p>
-
-                </div>';
+                </div></div>
+                <div style="margin: 10px;"></div>';
             }
         }
         ?>
@@ -170,6 +171,7 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
         <hr style="border: none; border-top: 5px dotted; border-color: #eee;" />
 
         <img src="https://loopis.app/wp-content/themes/loopis-theme/assets/img/LOOPIS_mail_footer.png" alt="" width="300" />
+        <p style="font-size:12px;"> Vill du inte ha tips från <?php echo $location; ?> längre? <a href="">Klicka här!</a></p>
 
         </div>
     </section>
