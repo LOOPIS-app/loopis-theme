@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * Author (or admin) clicks remove on post 
  */
 function action_remove(int $post_id) {
-
+	loopis_get_mail();
     // Set post meta
 	$timestamp = current_time('Y-m-d H:i:s');
 	wp_set_object_terms( $post_id, null, 'category' ); 

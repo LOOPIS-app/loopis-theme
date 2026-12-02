@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  * User clicks book to fetch in locker
  */
 function action_book_locker(int $post_id) {
-    
+    loopis_get_mail();
     // Get user variables
     $author = get_post_field('post_author');
     $author_name = get_userdata($author)->display_name;
