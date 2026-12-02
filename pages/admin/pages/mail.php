@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
 }
 $admin_url = home_url('/admin/');
 require_once LOOPIS_THEME_DIR . '/includes/functions/admin-extra/update-setting.php';
+$admin_url = home_url('/admin/');
+require_once LOOPIS_THEME_DIR . '/includes/functions/admin-extra/update-setting.php';
 
 $location = get_blog_details()->blogname ?? 'Sverige';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mail-test'])) {
@@ -89,8 +91,17 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
     </a></span></p>
     <div class="loopis-form-wrapper">
     <form id="email-form" class="loopis-form" method="post">
+   <h1>💌 Skicka tipsmail</h1>
+   <hr>
+    <p class="small">💡Skriv, se och skicka ett tipsmail</p>
+    <p><span class="mega-link"><a href="<?php echo esc_url( add_query_arg('view', 'pages/tips', $admin_url) ); ?>">
+        Markera tipsannonser till mejlet!
+    </a></span></p>
+    <div class="loopis-form-wrapper">
+    <form id="email-form" class="loopis-form" method="post">
         <input type="hidden" name="mail_send_token"value="<?php echo esc_attr(wp_generate_uuid4()); ?>">
         <?php wp_nonce_field('send_mail', 'send_mail_nonce'); ?>
+        <label>Mottagare</label>
         <label>Mottagare</label>
         <select id="recipients" name="recipients">
             <option value="0">Du</option>
@@ -99,12 +110,17 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
 
         <label>Ämnesrad</label>
         <input type="text" id="subject" name="subject" value="<?php echo esc_textarea($subject); ?>" required maxlength="150"> 
+        <label>Ämnesrad</label>
+        <input type="text" id="subject" name="subject" value="<?php echo esc_textarea($subject); ?>" required maxlength="150"> 
 
+        <label>Medelande</label>
         <label>Medelande</label>
         <textarea id="message" name="message" style="height: 500px ; width: 400px ;" value="" required><?php echo esc_textarea($message); ?></textarea>
 
         <div class="actions">
             <button type="button" id="preview-button">Förhandsvisa</button>
+            <button type="submit" class="blue" id="mail-test" name="mail-save" value="0">Spara</button>
+            <button type="submit" class="red" id="mail-test" name="mail-test" value="1">Skicka</button>
             <button type="submit" class="blue" id="mail-test" name="mail-save" value="0">Spara</button>
             <button type="submit" class="red" id="mail-test" name="mail-test" value="1">Skicka</button>
         </div>
@@ -196,6 +212,19 @@ $subject = $_POST['subject'] ?? loopis_get_setting('mail_tips_subject');
         document.querySelector("#preview-heading").focus();
     });
 
+document.getElementById('email-form').addEventListener('submit', function (event) {
+    const recipients = document.getElementById('recipients');
+    const button = event.submitter;
+    if (button?.value === "1") {
+        const message = recipients.value === '0'
+            ? 'Skicka till dig själv?'
+            : 'Skicka till <?php echo esc_js($user_count); ?> användare?';
+
+        if (!confirm(message)) {
+            event.preventDefault();
+        }
+    }
+});
 document.getElementById('email-form').addEventListener('submit', function (event) {
     const recipients = document.getElementById('recipients');
     const button = event.submitter;
