@@ -21,6 +21,8 @@ function loopis_update_setting($key, $value){
     if ($key === '') {
         return false;
     }
+    
+    $value = maybe_serialize($value);
 
     $exists = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE setting_key = %s", $key));
     if ($exists > 0) {

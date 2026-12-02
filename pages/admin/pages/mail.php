@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mail-save'])) {
     exit;
 }
 
-$unsubscribed_ids = get_option('unsubscribed_mail_ids', []);
+$unsubscribed_ids = loopis_get_setting('unsubscribed_mail_ids', []);
 $unsubscribed_ids = is_array($unsubscribed_ids)
     ? array_map('absint', $unsubscribed_ids)
     : [];
