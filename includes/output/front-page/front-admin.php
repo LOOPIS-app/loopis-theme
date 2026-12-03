@@ -15,7 +15,8 @@ $notifications = 0;
 
 // Get count of sms reminders
 include_once LOOPIS_THEME_DIR . '/pages/admin/functions/reminder_sms_count.php';
-$sms_count = reminder_sms_count();
+$reminder_counts = reminder_sms_count();
+$sms_count = $reminder_counts['sms_count'];
 
 // Get count of active support posts
 include_once LOOPIS_THEME_DIR . '/pages/admin/functions/support_count.php';

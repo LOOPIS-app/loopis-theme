@@ -34,20 +34,29 @@ $actions_count = $wpdb->get_var(
 
 
 // Output
-echo 'Senaste dygnet:<br>';
+echo '↓ Senaste dygnet';
+echo '<hr>';
 if ($comment_count == 0) {
-    echo '💤 0 kommentarer';
+    echo '🗣️ 0 kommentarer';
 } else {
-    echo '🗨 ' . $comment_count . ' kommentar';
-    if ($comment_count != 1) {
-        echo 'er';
+    echo '<b>🗣️ ' . $comment_count;
+    if ($comment_count == 1) {
+        echo ' kommentar';
+    } else {
+        echo ' kommentarer';
     }
+    echo '</b>';
 }
 
 echo '<br>';
 
 if ($actions_count == 0) {
-    echo '💤 0 händelser';
+    echo '♻️ 0 händelser';
 } else {
-    echo '⚡️ ' . $actions_count . ' händelser';
+    echo '♻️ ' . $actions_count;
+    if ($actions_count == 1) {
+        echo ' händelse';
+    } else {
+        echo ' händelser';
+    }
 }

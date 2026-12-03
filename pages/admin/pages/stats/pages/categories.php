@@ -21,14 +21,31 @@ $categories = get_categories(array(
     'orderby'    => 'name',
 ));
 
+// Render dropdown and get the selected year
+include_once LOOPIS_THEME_DIR . '/pages/admin/functions/stats_select_year.php';
+$stats_selection = stats_select_year();
+$selected_year = $stats_selection['selected_year'];
+$days_passed = $stats_selection['days_passed'];
+
 $rows = array();
 foreach ($categories as $category) {
-    $posts = get_posts(array(
+    $args = array(
         'category__in'     => array($category->term_id),
         'posts_per_page'   => -1,
         'suppress_filters' => true,
         'no_found_rows'    => true,
-    ));
+    );
+
+    // Add year to the query if not 'all'
+    if ($selected_year !== 'all') {
+        $args['date_query'] = array(
+            array(
+                'year' => $selected_year,
+            ),
+        );
+    }
+
+    $posts = get_posts($args);
 
     // Unique authors in this category
     $user_ids = array_unique(wp_list_pluck($posts, 'post_author'));
@@ -42,7 +59,7 @@ foreach ($categories as $category) {
 }
 
 // Posts without any category
-$uncategorized = get_posts(array(
+$uncategorized_args = array(
     'tax_query'        => array(array(
         'taxonomy' => 'category',
         'operator' => 'NOT EXISTS',
@@ -50,7 +67,18 @@ $uncategorized = get_posts(array(
     'posts_per_page'   => -1,
     'suppress_filters' => true,
     'no_found_rows'    => true,
-));
+);
+
+// Add year to the query if not 'all'
+if ($selected_year !== 'all') {
+    $uncategorized_args['date_query'] = array(
+        array(
+            'year' => $selected_year,
+        ),
+    );
+}
+
+$uncategorized = get_posts($uncategorized_args);
 
 $rows[] = array(
     'name'  => '💢 Okategoriserad',
@@ -73,5 +101,5 @@ usort($rows, function ($a, $b) {
 preg_match('/^\X/u', $row['name'], $first);
 $icon = $first[0] ?? '';
 ?>
-<p><span class="big-label"><?php echo esc_html($icon); ?> <?php echo (int) $row['posts']; ?> annonser</span> i kategori <span class="big-label"><?php if (!empty($row['slug'])) : ?><a href="<?php echo esc_url(home_url('/category/' . $row['slug'])); ?>"><?php echo esc_html($row['name']); ?></a><?php else : ?><?php echo esc_html($row['name']); ?><?php endif; ?></span> hos <span class="big-label">👤 <?php echo (int) $row['users']; ?> användare</span></p>
+<p><span class="big-label"><?php echo esc_html($icon); ?> <?php echo (int) $row['posts']; ?></span> i kategori <span class="big-label"><?php if (!empty($row['slug'])) : ?><a href="<?php echo esc_url(home_url('/category/' . $row['slug'])); ?>"><?php echo esc_html($row['name']); ?></a><?php else : ?><?php echo esc_html($row['name']); ?><?php endif; ?></span> hos <span class="big-label">👤 <?php echo (int) $row['users']; ?> användare</span></p>
 <?php endforeach; ?>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Show statistics for current gift circulation in admin dashboard
+ * Show statistics for ongoing gift transfers in admin dashboard
  */
  
 if (!defined('ABSPATH')) {
@@ -58,18 +58,14 @@ $count_booked_custom = $query_booked_custom->found_posts;
 
 
 // CHECK LOCKER WARNING STATUS
-$locker_warning_value = loopis_get_setting('locker_warning', '0');
-
-if ($locker_warning_value === '0') {
-	$locker_warning_text = '💡 Varning för skåp ej aktiv<br>';
-} else {
-	$locker_warning_text = '<b>⚠ Varning för skåp är aktiv!</b><br>';
-}
+$locker_warning = loopis_get_setting('locker_warning', '0');
 
 // Output
-echo $locker_warning_text;
+echo '↓ Saker på väg just nu<br>';
+echo '<hr>';
 echo '⏹ ' . $count_locker . ' saker finns i skåpet<br>';
-echo '❤ ' . $count_booked . ' saker ska till skåpet<br>';
-echo '📍 ' . $count_booked_custom . ' saker ska hämtas på annan plats<br>';
+echo '💟 ' . $count_booked . ' saker ska till skåpet<br>';
+echo '🗺️ ' . $count_booked_custom . ' saker på annan adress<br>';
+if ($locker_warning === '1') { echo '<b>⚠ Varning för skåp är aktiv!</b><br>'; }
 
 wp_reset_postdata();

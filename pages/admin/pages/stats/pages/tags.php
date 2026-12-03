@@ -19,6 +19,12 @@ if (!defined('ABSPATH')) {
 $start_date = isset($_GET['start_date']) ? sanitize_text_field($_GET['start_date']) : '';
 $end_date = isset($_GET['end_date']) ? sanitize_text_field($_GET['end_date']) : '';
 
+// Render dropdown and get the selected year
+include_once LOOPIS_THEME_DIR . '/pages/admin/functions/stats_select_year.php';
+$stats_selection = stats_select_year();
+$selected_year = $stats_selection['selected_year'];
+$days_passed = $stats_selection['days_passed'];
+
 $categories = loopis_cats(['fetched']);
 $tags = get_tags();
 
@@ -39,13 +45,11 @@ foreach ($tags as $tag) {
             'posts_per_page' => -1,
         );
 
-        // Add date range to the query if both start and end dates are provided
-        if (!empty($start_date) && !empty($end_date)) {
+        // Add year to the query if not 'all'
+        if ($selected_year !== 'all') {
             $args['date_query'] = array(
                 array(
-                    'after'     => $start_date,
-                    'before'    => $end_date,
-                    'inclusive' => true,
+                    'year' => $selected_year,
                 ),
             );
         }
@@ -61,17 +65,6 @@ foreach ($tags as $tag) {
 // Sort the tag post counts array in descending order
 arsort($tag_post_counts);
 ?>
-
-<!-- Date Range Selector Form -->
-<form method="GET" action="" style="margin-bottom: 20px;">
-    <!-- Preserve the view parameter -->
-    <input type="hidden" name="view" value="<?php echo esc_attr(isset($_GET['view']) ? $_GET['view'] : ''); ?>">
-    <label for="start_date">Startdatum:</label>
-    <input type="date" id="start_date" name="start_date" value="<?php echo esc_attr($start_date); ?>">
-    <label for="end_date">Slutdatum:</label>
-    <input type="date" id="end_date" name="end_date" value="<?php echo esc_attr($end_date); ?>">
-    <button type="submit" class="green small">Filtrera</button>
-</form>
 
 <div class="columns">
     <div class="column1">↓ Bokstavsordning</div>

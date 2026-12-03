@@ -1,21 +1,28 @@
 <?php
 /**
- * Count posts where it's time to send an sms reminder.
+ * Count posts with SMS reminders needed and posts with 3+ reminders total.
  *
- * A post qualifies when 3 or more automatic reminders have been sent
- * and enough days have passed since the last one (same condition as the sms button).
+ * Returns an array with two counts:
+ * - sms_count: Posts where it's time to send an SMS reminder (3+ reminders sent + enough days passed)
+ * - late_count: Posts with 3 or more reminders sent (regardless of timing)
  *
- * The result is cached for 1 hour in the transient 'loopis_reminder_sms_count'.
+ * The sms_count result is cached for 1 hour in the transient 'loopis_reminder_sms_count'.
  * Cleared when an sms reminder is sent, see reminder_sms.php.
  *
- * @return int Number of posts waiting for an sms.
+ * @return array Array with keys 'sms_count' and 'late_count'
  */
-function reminder_sms_count(): int {
+function reminder_sms_count(): array {
 
-    // Return cached count if available
+    // Check if old integer cache exists and clear it
     $cached = get_transient('loopis_reminder_sms_count');
+    if ($cached !== false && !is_array($cached)) {
+        delete_transient('loopis_reminder_sms_count');
+        $cached = false;
+    }
+
+    // Return cached array if available
     if ($cached !== false) {
-        return (int) $cached;
+        return (array) $cached;
     }
 
     // Get current timestamp
@@ -29,6 +36,7 @@ function reminder_sms_count(): int {
     );
 
     $sms_count = 0;
+    $late_count = 0;
 
     foreach ($reminder_lists as $list) {
 
@@ -49,8 +57,10 @@ function reminder_sms_count(): int {
             ),
         ));
 
-        // Count posts where it's time for the sms
+        // Count posts and check timing for sms
         foreach ($the_query->posts as $post_id) {
+            $late_count++;
+
             $date_time = strtotime((string) get_post_meta($post_id, $list['date'], true));
             if (!$date_time) { continue; } // Skip missing or invalid date
 
@@ -61,7 +71,8 @@ function reminder_sms_count(): int {
         }
     }
 
-    set_transient('loopis_reminder_sms_count', $sms_count, HOUR_IN_SECONDS);
+    $result = array('sms_count' => $sms_count, 'late_count' => $late_count);
+    set_transient('loopis_reminder_sms_count', $result, HOUR_IN_SECONDS);
 
-    return $sms_count;
+    return $result;
 }

@@ -204,7 +204,8 @@ $percentage_today_participants = ($count_today == 0) ? 0 : round(($count_today_p
 
 
 // Output
-echo 'Annonser senaste tre dagarna:<br>';
+echo '↓ Senaste tre dagarna<br>';
+echo '<hr>';
 
 echo '✅ ' . $total_count . ' nya iförrgår → ❤ ' . $booked_count . ' paxade nu = ♻ ' . $booked_percentage . '%<br>';
 

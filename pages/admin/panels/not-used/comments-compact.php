@@ -20,14 +20,14 @@ $comments = $wpdb->get_results(
 );
 ?>
 <!--Output-->
-<p class="small">↓ 3 senaste</p>
+<p class="small">↓ Senaste 3 kommentarer</p>
 <?php if ( !empty($comments) ) : ?>
     <?php foreach ( $comments as $comment ) : ?>
-        <p class="small shorten">👤 <span class="bold"><?php echo esc_html(strip_emoji(get_comment_author($comment))); ?></span>&nbsp;<?php echo esc_html(wp_strip_all_tags(strip_emoji($comment->comment_content))); ?></p>
+        <p class="small">👤 <span class="bold"><?php echo esc_html(strip_emoji(get_comment_author($comment))); ?>:</span>&nbsp;<span class="italic"><?php echo esc_html(wp_strip_all_tags($comment->comment_content)); ?></span></p>
     <?php endforeach; ?>
 
 <?php else : ?>
-    <p class="info">💢 Inga kommentarer senaste tre dagarna.</p>
+    <p class="info">💢 Inga kommentarer.</p>
 <?php endif; ?>
 
 <?php wp_reset_postdata(); ?>
