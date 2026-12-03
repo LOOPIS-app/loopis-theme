@@ -87,9 +87,9 @@ function action_forward(int $post_id) {
 		// Send notification email from LOOPIS to every user in queue
 		$notification_message = '♻ Denna sak har skickats vidare!<br>⏳ Du kan delta i lottning igen imorgon klockan 12.<br>💡 Tips skickat till dig eftersom du stod i kö senast.';
 		foreach ($queue as $user_id) {
-			$user_info = get_userdata($user_id);
+			$user_info = get_user($user_id); 
 			if ($user_info) {
-				if(in_array('member_earlier',$user_info->roles)){
+				if(!in_array('member_earlier', $user_info->roles, true)){
 					send_admin_notification_email($notification_message, $new_post_id, 2, (int) $user_id);
 					$queue_count++;
 				}
