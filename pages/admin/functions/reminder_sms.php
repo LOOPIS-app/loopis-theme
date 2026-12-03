@@ -19,13 +19,19 @@ function reminder_leave_sms(int $reminder_leave, int $post_id) {
     // Check if the reminder leave count is 3
     if ($reminder_leave == 3) {
         // Prepare SMS
-        $author = get_post_field('post_author');
+        $author = get_post_field('post_author', $post_id);
 		$author_name = get_userdata($author)->display_name;
         $book_time = strtotime(get_post_meta($post_id, 'book_date', true));
         $now_time = (new DateTime(current_time('mysql')))->getTimestamp();
         $time_difference = $now_time - $book_time;
         $days = floor($time_difference / (24 * 3600));
         $phone = get_the_author_meta('wpum_phone', $author);
+        
+        if (!$phone) {
+            error_log('WARNING: No phone number found for user ' . $author . ' on post ' . $post_id);
+            return null;
+        }
+        
         $name = get_userdata($author)->first_name;
         $link = get_the_permalink($post_id);
         $firstname = reminder_sms_sender_name();
@@ -44,8 +50,14 @@ function reminder_leave_sms(int $reminder_leave, int $post_id) {
         // Return the SMS URL
         return "sms:$phone?body=$message_encoded";
     } else { 
-        $author = get_post_field('post_author');
+        $author = get_post_field('post_author', $post_id);
 		$phone = get_the_author_meta('wpum_phone', $author);
+		
+		if (!$phone) {
+            error_log('WARNING: No phone number found for user ' . $author . ' on post ' . $post_id);
+            return null;
+        }
+		
 		$name = get_userdata($author)->first_name;
 		$message = "Hej igen $name!\n";
 		$message_encoded = str_replace('+', '%20', urlencode($message));
@@ -67,6 +79,12 @@ function reminder_fetch_sms(int $reminder_fetch, int $post_id) {
         $time_difference = $now_time - $locker_time;
         $days = floor($time_difference / (24 * 3600));
         $phone = get_the_author_meta('wpum_phone', $fetcher);
+        
+        if (empty($phone) || $phone === false || $phone === '') {
+            error_log('WARNING: No phone number found for user ' . $fetcher . ' on post ' . $post_id);
+            return null;
+        }
+        
         $name = get_userdata($fetcher)->first_name;
         $link = get_the_permalink($post_id);
         $firstname = reminder_sms_sender_name();
@@ -88,6 +106,12 @@ function reminder_fetch_sms(int $reminder_fetch, int $post_id) {
 		$fetcher = get_post_meta($post_id, 'fetcher', true);
 		$name = get_userdata($fetcher)->first_name;
 		$phone = get_the_author_meta('wpum_phone', $fetcher);
+		
+		if (!$phone) {
+            error_log('WARNING: No phone number found for user ' . $fetcher . ' on post ' . $post_id);
+            return null;
+        }
+		
 		$message = "Hej igen $name!\n";
 		$message_encoded = str_replace('+', '%20', urlencode($message));
 		return "sms:$phone?body=$message_encoded";
@@ -108,6 +132,12 @@ function reminder_custom_sms(int $reminder_fetch, int $post_id) {
         $time_difference = $now_time - $book_time;
         $days = floor($time_difference / (24 * 3600));
         $phone = get_the_author_meta('wpum_phone', $fetcher);
+        
+        if (!$phone) {
+            error_log('WARNING: No phone number found for user ' . $fetcher . ' on post ' . $post_id);
+            return null;
+        }
+        
         $name = get_userdata($fetcher)->first_name;
 		$location = get_post_meta($post_id, 'location', true);
         $link = get_the_permalink($post_id);
@@ -129,6 +159,12 @@ function reminder_custom_sms(int $reminder_fetch, int $post_id) {
     } else { 
 		$fetcher = get_post_meta($post_id, 'fetcher',true);
 		$phone = get_the_author_meta('wpum_phone', $fetcher);
+		
+		if (!$phone) {
+            error_log('WARNING: No phone number found for user ' . $fetcher . ' on post ' . $post_id);
+            return null;
+        }
+		
 		$name = get_userdata($fetcher)->first_name;
 		$message = "Hej igen $name!\n";
 		$message_encoded = str_replace('+', '%20', urlencode($message));

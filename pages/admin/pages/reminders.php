@@ -11,24 +11,70 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * Handle SMS reminder submission and redirect to clear POST data.
- *
- * Prevents duplicate SMS sending when using browser back button.
- *
- * @param int $post_id The post ID
- * @param string $post_param_name The POST parameter name (e.g., 'reminder_fetch_sms')
- * @param callable $sms_function The SMS sending function to call
- * @param int $reminder_param The reminder count parameter to pass to SMS function
- */
-function handle_sms_reminder_submission($post_id, $post_param_name, $sms_function, $reminder_param) {
-    if (isset($_POST[$post_param_name . $post_id])) {
-        $sms_url = $sms_function($reminder_param, $post_id);
-        if ($sms_url) {
-            wp_safe_redirect(add_query_arg('sms_sent', '1', $_SERVER['REQUEST_URI']));
-            exit;
+// Extra functions - include FIRST before checking POST
+include_once LOOPIS_THEME_DIR . '/pages/admin/functions/reminder_symbols.php';
+include_once LOOPIS_THEME_DIR . '/pages/admin/functions/reminder_sms.php';
+
+// Handle SMS reminder submission at the top level BEFORE rendering
+function handle_sms_reminder_submission_global() {
+    if (empty($_POST)) {
+        return;
+    }
+
+    // Check all possible SMS button submissions
+    $sms_buttons = array(
+        'reminder_fetch_sms' => 'reminder_fetch_sms',
+        'reminder_leave_sms' => 'reminder_leave_sms',
+        'reminder_custom_sms' => 'reminder_custom_sms',
+    );
+
+    foreach ($_POST as $key => $value) {
+        foreach ($sms_buttons as $button_prefix => $sms_function) {
+            if (strpos($key, $button_prefix) === 0) {
+                $post_id = str_replace($button_prefix, '', $key);
+                if (!empty($post_id) && is_numeric($post_id)) {
+                    // Get reminder count
+                    if ($button_prefix === 'reminder_fetch_sms') {
+                        $reminder_param = absint(get_post_meta($post_id, 'reminder_fetch', true));
+                    } elseif ($button_prefix === 'reminder_leave_sms') {
+                        $reminder_param = absint(get_post_meta($post_id, 'reminder_leave', true));
+                    } else {
+                        $reminder_param = absint(get_post_meta($post_id, 'reminder_fetch', true));
+                    }
+                    
+                    $sms_url = call_user_func($sms_function, $reminder_param, $post_id);
+                    if ($sms_url) {
+                        // Encode the SMS URL for use in query parameter
+                        $encoded_sms_url = base64_encode($sms_url);
+                        wp_safe_redirect(add_query_arg('sms_url', $encoded_sms_url, add_query_arg('sms_sent', '1', $_SERVER['REQUEST_URI'])));
+                    } else {
+                        wp_safe_redirect(add_query_arg('sms_sent', '1', $_SERVER['REQUEST_URI']));
+                    }
+                    exit;
+                }
+            }
         }
     }
+}
+
+// Handle POST submission before any output
+handle_sms_reminder_submission_global();
+
+// If there's an SMS URL in the query parameter, output a script to open it
+if (!empty($_GET['sms_url'])) {
+    $sms_url = base64_decode(sanitize_text_field($_GET['sms_url']));
+    if ($sms_url && strpos($sms_url, 'sms:') === 0) {
+        echo '<script>
+            window.location.href = ' . wp_json_encode($sms_url) . ';
+            setTimeout(function() {
+                window.location.href = ' . wp_json_encode(remove_query_arg(['sms_url', 'sms_sent'], $_SERVER['REQUEST_URI'])) . ';
+            }, 500);
+        </script>';
+        exit;
+    }
+} elseif (isset($_GET['sms_sent']) && $_GET['sms_sent'] === '1') {
+    // SMS was processed but returned null (no phone number)
+    echo '<div style="background:#fee;padding:10px;margin:10px 0;border:1px solid #f00;">⚠️ Fel: Användaren har ingen telefonnummer registrerad.</div>';
 }
 
 ?>
@@ -102,7 +148,6 @@ $count = $the_query->found_posts;
             <!-- Send sms? -->
             <?php if ($reminder_fetch >= 3) : ?>
                 <?php if (($now_time - $locker_time) > ($reminder_fetch + 1) * (24 * 3600)) : ?>
-                    <?php handle_sms_reminder_submission($post_id, 'reminder_fetch_sms', 'reminder_fetch_sms', $reminder_fetch); ?>
                     <form method="post" class="arb" action=""><button name="reminder_fetch_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
                 <?php endif; ?>
             <?php endif; ?>
@@ -168,7 +213,6 @@ $count = $the_query->found_posts;
         <!-- Send sms? -->
         <?php if ($reminder_leave >= 3) : ?>
             <?php if (($now_time - $book_time) > ($reminder_leave + 1) * (24 * 3600)) : ?>
-                <?php handle_sms_reminder_submission($post_id, 'reminder_leave_sms', 'reminder_leave_sms', $reminder_leave); ?>
                 <form method="post" class="arb" action=""><button name="reminder_leave_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
             <?php endif; ?>
         <?php endif; ?>
@@ -234,7 +278,6 @@ $count = $the_query->found_posts;
         <!-- Send sms? -->
         <?php if ($reminder_fetch >= 3) : ?>
             <?php if (($now_time - $book_time) > ($reminder_fetch + 1) * (24 * 3600)) : ?>
-                <?php handle_sms_reminder_submission($post_id, 'reminder_custom_sms', 'reminder_custom_sms', $reminder_fetch); ?>
                 <form method="post" class="arb" action=""><button name="reminder_custom_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
             <?php endif; ?>
         <?php endif; ?>
