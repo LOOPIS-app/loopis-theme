@@ -19,5 +19,6 @@ function loopis_get_setting($key, $default = '') {
     global $wpdb;
     $table = $wpdb->prefix . 'loopis_settings';
     $value = $wpdb->get_var($wpdb->prepare("SELECT setting_value FROM $table WHERE setting_key = %s", $key));
+    $value = maybe_unserialize($value);
     return ($value !== null) ? $value : $default;
 }
