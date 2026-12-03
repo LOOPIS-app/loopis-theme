@@ -16,15 +16,24 @@ $remaining = $expiration - $now_time; // Calculate remaining time in seconds
     if ($remaining > 0) {
         $hours_left = ceil($remaining / 3600); // Calculate remaining time in hours (rounded up)
         if ($hours_left === 1) {
-            echo "⌛ 1 timme kvar";
+            echo "⏳ 1 timme kvar";
         } else {
-            echo "⌛ $hours_left timmar kvar";
+            echo "⏳ $hours_left timmar kvar";
         }
     } else {
         $hours_ago = -1 * floor($remaining / 3600); // Calculate elapsed time in hours (rounded down)
-        if ($hours_ago === 1) {
-            echo "⚠ 1 timme sen!";
+        if ($hours_ago > 48) {
+            $days_ago = floor($hours_ago / 24);
+            if ($days_ago === 1) {
+                echo "⌛️ 1 dag försenad";
+            } else {
+                echo "<b>🐌 $days_ago dagar försenad</b>";
+            }
         } else {
-            echo "⚠ $hours_ago timmar sen!";
+            if ($hours_ago === 1) {
+                echo "⌛️ 1 timme försenad";
+            } else {
+                echo "⌛️ $hours_ago timmar försenad";
+            }
         }
     }
