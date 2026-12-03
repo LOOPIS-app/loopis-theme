@@ -59,6 +59,8 @@ $new_new = new WP_Query($new_args);
 $new_count = $new_new->found_posts;
 
 // Output
+echo '↓ Sammanfattning<br>';
+echo '<hr>';
 if ($new_count == 0) {
     echo '💤 0 nya trådar';
 } else {

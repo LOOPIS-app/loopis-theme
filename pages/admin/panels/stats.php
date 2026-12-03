@@ -63,7 +63,8 @@ if ($booked_percentage > 60) {
 
 
 // Output
-echo 'Senaste sju dagarna:<br>';
+echo '↓ Senaste sju dagarna<br>';
+echo '<hr>';
 echo '💚 ' . $total_count . ' annonser (' . $total_average . ' per dag)<br>';
 echo '❤ ' . $booked_count . ' paxade  (' . $booked_average . ' per dag) = ♻ ' . $booked_percentage . '%<br>';
 echo '<em>' . $effect_message . '</em>';

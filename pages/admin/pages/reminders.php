@@ -2,7 +2,7 @@
 /**
  * Reminders page
  * 
- * Show items with more than 3 automatic reminders sent + buttons for sending sms reminders.
+ * Show items with more than 3 automatic mail reminders sent + buttons for sending sms reminders.
  * 
  * Reached on admin/?view=pages/reminders.php
  */
@@ -10,11 +10,42 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
+/**
+ * Handle SMS reminder submission and redirect to clear POST data.
+ *
+ * Prevents duplicate SMS sending when using browser back button.
+ *
+ * @param int $post_id The post ID
+ * @param string $post_param_name The POST parameter name (e.g., 'reminder_fetch_sms')
+ * @param callable $sms_function The SMS sending function to call
+ * @param int $reminder_param The reminder count parameter to pass to SMS function
+ */
+function handle_sms_reminder_submission($post_id, $post_param_name, $sms_function, $reminder_param) {
+    if (isset($_POST[$post_param_name . $post_id])) {
+        $sms_url = $sms_function($reminder_param, $post_id);
+        if ($sms_url) {
+            wp_safe_redirect(add_query_arg('sms_sent', '1', $_SERVER['REQUEST_URI']));
+            exit;
+        }
+    }
+}
+
 ?>
 
-<h1>⏰ Påminnelser</h1>
+<h1>📱 Påminnelser</h1>
 <hr>
-<p class="small">💡 Annonser där 3 automatiska påminnelser har skickats.</p>
+<p class="small">💡 Långsamma överlämningar.</p>
+
+<p>Här skickar du sms-påminnelser till användare som har fått 3 mail-påminnelser om att hämta/lämna.</p>
+
+<div class="wrapped">
+    <h5>📌 Instruktioner</h5>
+    <hr>
+    <p class="small">• Du kan vänta tills 5-7 dagar har gått innan du skickar sms.</p>
+    <p class="small">• Kolla om användaren har skrivit en kommentar på annonsen innan du skickar!</p>
+    <p class="small">• Om samma användare har flera saker att lämna/hämta räcker det att skicka ett sms.</p>
+</div>
 
 <?php
 // Extra functions
@@ -47,7 +78,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts;
 ?>
 
-<h3>⏹ Skåpet</h3>
+<h3>⏹ Saker i skåpet</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">
@@ -71,9 +102,8 @@ $count = $the_query->found_posts;
             <!-- Send sms? -->
             <?php if ($reminder_fetch >= 3) : ?>
                 <?php if (($now_time - $locker_time) > ($reminder_fetch + 1) * (24 * 3600)) : ?>
-                    <?php if (isset($_POST['reminder_fetch_sms' . $post_id])) { $sms_url = reminder_fetch_sms($reminder_fetch, $post_id);
-					    if ($sms_url) { echo "<script>setTimeout(function() { window.location.href='" . esc_js($sms_url) . "'; }, 500);</script>"; } } ?>
-					<form method="post" class="arb" action=""><button name="reminder_fetch_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
+                    <?php handle_sms_reminder_submission($post_id, 'reminder_fetch_sms', 'reminder_fetch_sms', $reminder_fetch); ?>
+                    <form method="post" class="arb" action=""><button name="reminder_fetch_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
                 <?php endif; ?>
             <?php endif; ?>
 
@@ -86,7 +116,7 @@ $count = $the_query->found_posts;
 
     <?php endwhile; ?>
 <?php else : ?>
-    <p>💢 Inga annonser med 3 eller fler påminnelser.</p>
+    <p>💢 Inga försenade hämtningar.</p>
 <?php endif; ?>
 
 </div><!--post-list-->	
@@ -116,7 +146,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts; 
 ?>
 
-<h3>❤ På väg till skåpet</h3>
+<h3>💟 Saker på väg till skåpet</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">
@@ -138,8 +168,7 @@ $count = $the_query->found_posts;
         <!-- Send sms? -->
         <?php if ($reminder_leave >= 3) : ?>
             <?php if (($now_time - $book_time) > ($reminder_leave + 1) * (24 * 3600)) : ?>
-                <?php if (isset($_POST['reminder_leave_sms' . $post_id])) { $sms_url = reminder_leave_sms($reminder_leave, $post_id);
-                    if ($sms_url) { echo "<script>setTimeout(function() { window.location.href='" . esc_js($sms_url) . "'; }, 500);</script>"; } } ?>
+                <?php handle_sms_reminder_submission($post_id, 'reminder_leave_sms', 'reminder_leave_sms', $reminder_leave); ?>
                 <form method="post" class="arb" action=""><button name="reminder_leave_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
             <?php endif; ?>
         <?php endif; ?>
@@ -153,7 +182,7 @@ $count = $the_query->found_posts;
 
     <?php endwhile; ?>
 <?php else : ?>
-		<p>💢 Inga annonser med 3 eller fler påminnelser.</p>
+		<p>💢 Inga försenade lämningar.</p>
 <?php endif; ?>
 
 </div><!--post-list-->	
@@ -182,7 +211,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts;
 ?>
 
-<h3>📍 Hämtas på annan adress</h3>
+<h3>🗺️ Ska hämtas på annan adress</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">
@@ -205,8 +234,7 @@ $count = $the_query->found_posts;
         <!-- Send sms? -->
         <?php if ($reminder_fetch >= 3) : ?>
             <?php if (($now_time - $book_time) > ($reminder_fetch + 1) * (24 * 3600)) : ?>
-                <?php if (isset($_POST['reminder_custom_sms' . $post_id])) { $sms_url = reminder_custom_sms($reminder_fetch, $post_id);
-                    if ($sms_url) { echo "<script>setTimeout(function() { window.location.href='" . esc_js($sms_url) . "'; }, 500);</script>"; } } ?>
+                <?php handle_sms_reminder_submission($post_id, 'reminder_custom_sms', 'reminder_custom_sms', $reminder_fetch); ?>
                 <form method="post" class="arb" action=""><button name="reminder_custom_sms<?php echo $post_id; ?>" type="submit" class="notif-button small orange">📱</button></form>
             <?php endif; ?>
         <?php endif; ?>
@@ -220,7 +248,7 @@ $count = $the_query->found_posts;
 				
     <?php endwhile; ?>
 <?php else : ?>
-		<p>💢 Inga annonser med 3 eller fler påminnelser.</p>
+		<p>💢 Inga försenade hämtningar.</p>
 <?php endif; ?>
 
 </div><!--post-list-->	

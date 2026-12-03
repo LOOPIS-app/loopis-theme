@@ -1,10 +1,10 @@
 <?php
 /**
- * Movement page
+ * Transfers page
  * 
- * Shows all items in momvent (booked + in locker)
+ * Shows all items in movement (booked + in locker)
  * 
- * Reached on admin/?view=pages/movement.php
+ * Reached on admin/?view=pages/transfers.php
  */
 
 if (!defined('ABSPATH')) {
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
 
 <?php $admin_url = home_url('/admin/'); ?>
 
-<h1><i class="fas fa-walking"></i> Skåpet</h1>
+<h1><i class="fas fa-walking"></i> Överlämningar</h1>
 <hr>
 <p class="small">💡 Här ser du alla saker på väg att lämnas/hämtas.</p>
 
-<p>För att aktivera varning, gå till <span class="big-link"><a href="<?php echo esc_url( add_query_arg('view', 'pages/settings-admin', $admin_url) ); ?>">⚙️ Inställningar</a></span></p>
+<p>För att aktivera varning, gå till <span class="big-link"><a href="<?php echo esc_url( add_query_arg('view', 'pages/settings', $admin_url) ); ?>">⚙️ Inställningar</a></span></p>
 <p>I början av varje månad: gör <span class="big-link"><a href="<?php echo esc_url( add_query_arg('view', 'pages/inventory', $admin_url) ); ?>">📋 Inventering</a></span></p>
 
 <?php
@@ -44,7 +44,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts;
 ?>
 
-<h3>⏹ Skåpet</h3>
+<h3>⏹ Saker i skåpet</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">
@@ -96,7 +96,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts; 
 ?>
 
-<h3>❤ På väg till skåpet</h3>
+<h3>💟 Saker på väg till skåpet</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">
@@ -145,7 +145,7 @@ $the_query = new WP_Query( $args );
 $count = $the_query->found_posts;
 ?>
 
-<h3>📍 Hämtas på annan adress</h3>
+<h3>🗺️ Ska hämtas på annan adress</h3>
 <div class="columns"><div class="column1">
 ↓ <?php echo $count; if ( $count == 1 ) { echo ' sak'; } else { echo ' saker'; } ?>
 </div><div class="column2">

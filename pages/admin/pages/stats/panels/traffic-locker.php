@@ -89,6 +89,8 @@ wp_reset_postdata();
 $unique_visitors = count(array_unique(array_merge($fetcher_ids, $author_ids)));
 
 // Output the results
+echo '↓ Besökare idag<br>';
+echo '<hr>';
 echo '<i class="fas fa-walking"></i>' . esc_html($unique_visitors) . ' besökare idag<br>';
 echo '✅ ' . esc_html($count_locker) . ' saker lämnade<br>';
 echo '☑ ' . esc_html($count_fetched) . ' saker hämtade';

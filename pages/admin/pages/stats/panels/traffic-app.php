@@ -23,6 +23,8 @@ $visits_yesterday = do_shortcode('[wpstatistics stat=visits time=yesterday]');
 $pageviews_yesterday = ($visitors_yesterday > 0) ? number_format($visits_yesterday / $visitors_yesterday, 0) : '0';
 
 // Output statistics
+echo '↓ WP Statistics<br>';
+echo '<hr>';
 echo '👤 ' . $users_online . ' besökare just nu<br>';
 echo '👤 ' . $visitors_today . ' besökare idag → 👁 ' . $pageviews_today . ' sidvisningar i snitt<br>';
 echo '👤 ' . $visitors_yesterday . ' besökare igår → 👁 ' . $pageviews_yesterday . ' sidvisningar i snitt';
