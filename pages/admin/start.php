@@ -41,27 +41,44 @@ if (!defined('ABSPATH')) {
 </div>
 
 <!-- Comments output-->
-<?php include LOOPIS_THEME_DIR . '/pages/admin/panels/comments.output.php'; ?>
+<?php include LOOPIS_THEME_DIR . '/pages/admin/panels/comments-output.php'; ?>
+<?php include LOOPIS_THEME_DIR . '/pages/admin/panels/comments-output-actions.php'; ?>
 
-<!-- More panels-->
-<h3>🤓 Mer information</h3>
+<!-- Statistics-->
+ <div class="columns">
+    <div class="column1"><h6><h3>🤓 Siffror</h3></h6></div>
+    <div class="column2"><a href='<?php echo esc_url( add_query_arg('view', 'pages/stats/overview', $admin_url) ); ?>'>→ Mer siffror</a></div>
+</div>
 <hr>
-<!-- Statistics -->
+
+<!-- Week summary -->
 <div class="wrapped link" onclick="location.href='<?php echo esc_url( add_query_arg('view', 'pages/stats/overview', $admin_url) ); ?>'">
-    <h6>📊 Statistik</h6>
+    <h6>📊 Senaste veckan</h6>
     <p><?php include LOOPIS_THEME_DIR . '/pages/admin/panels/stats.php'; ?></p>
 </div>
 
-<!-- Raffle -->
+<!-- Raffles -->
 <div class="wrapped link" onclick="location.href='<?php echo esc_url( add_query_arg('view', 'pages/raffle', $admin_url) ); ?>'">
-    <h6>🎲 Lottning</h6>
+    <h6>🎲 Lottningar</h6>
     <p><?php include LOOPIS_THEME_DIR . '/pages/admin/panels/raffle.php'; ?></p>
 </div>
 
-<!-- Locker -->
+<!-- Transfers -->
 <div class="wrapped link" onclick="location.href='<?php echo esc_url( add_query_arg('view', 'pages/transfers', $admin_url) ); ?>'">
     <h6><i class="fas fa-walking"></i> Överlämningar</h6>
     <p><?php include LOOPIS_THEME_DIR . '/pages/admin/panels/transfers.php'; ?></p>
+</div>
+
+<!-- Locker traffic -->
+<div class="wrapped link" onclick="location.href='<?php echo esc_url( add_query_arg('view', 'pages/stats/pages/traffic-locker', $admin_url) ); ?>'">
+    <h6>🔐 Trafik i skåp</h6>
+    <p><?php include LOOPIS_THEME_DIR . '/pages/admin/pages/stats/panels/traffic-locker.php'; ?></p>
+</div>
+
+<!-- App traffic -->
+<div class="wrapped">
+    <h6>📲 Trafik i app</h6>
+    <p><?php include LOOPIS_THEME_DIR . '/pages/admin/pages/stats/panels/traffic-app.php'; ?></p>
 </div>
 
 <!-- Users -->
@@ -71,7 +88,7 @@ if (!defined('ABSPATH')) {
 </div>
 
 
-<!-- More Section -->
+<!-- Tools -->
 <h3>🛠 Verktyg</h3>
 <hr>
 <div class="span-list">

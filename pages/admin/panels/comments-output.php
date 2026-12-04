@@ -23,7 +23,7 @@ $comments_count = count($comments);
 // Output
 ?>
 <div class="columns">
-    <div class="column1">↓ Senaste 3 kommentarer</div>
+    <div class="column1"><h6>↓ Senaste 3 kommentarer</h6></div>
     <div class="column2"><a href='<?php echo esc_url( add_query_arg('view', 'pages/comments', $admin_url) ); ?>'>→ Senaste 50</a></div>
 </div>
 <hr>
